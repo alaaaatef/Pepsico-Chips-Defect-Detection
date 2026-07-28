@@ -1,0 +1,21 @@
+# Virtual Environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# VS Code
+.vscode/
+
+# Dataset
+data/
+
+# Model weights
+*.pth
+
+# Generated images
+*.png
+
+# Windows
+Thumbs.db
