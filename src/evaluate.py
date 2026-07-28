@@ -61,17 +61,15 @@ model.load_state_dict(
 )
 
 model.to(DEVICE)
-
 model.eval()
 
 
 # =====================================
-# Evaluation
+# Model Evaluation
 # =====================================
 
 all_predictions = []
 all_labels = []
-
 
 with torch.no_grad():
 
@@ -96,7 +94,7 @@ with torch.no_grad():
 
 
 # =====================================
-# Calculate Metrics
+# Calculate Evaluation Metrics
 # =====================================
 
 accuracy = accuracy_score(
@@ -124,11 +122,22 @@ cm = confusion_matrix(
     all_predictions
 )
 
+report = classification_report(
+    all_labels,
+    all_predictions,
+    target_names=[
+        "Defective",
+        "Non-Defective"
+    ]
+)
+
 
 # =====================================
-# Print Results
+# Display Evaluation Results
 # =====================================
 
+print("=" * 50)
+print("Evaluation Results")
 print("=" * 50)
 
 print(f"Test Accuracy : {accuracy:.4f}")
@@ -142,21 +151,11 @@ print("\nConfusion Matrix")
 print(cm)
 
 print("\nClassification Report")
-
-print(
-    classification_report(
-        all_labels,
-        all_predictions,
-        target_names=[
-            "Defective",
-            "Non-Defective"
-        ]
-    )
-)
+print(report)
 
 
 # =====================================
-# Plot Confusion Matrix
+# Plot and Save Confusion Matrix
 # =====================================
 
 disp = ConfusionMatrixDisplay(
@@ -181,36 +180,63 @@ plt.savefig(
 
 plt.show()
 
-print("\nConfusion Matrix saved as confusion_matrix.png")
+print("Confusion Matrix saved as confusion_matrix.png")
+
+
 # =====================================
-# Save Results to File
+# Save Evaluation Metrics
 # =====================================
 
-with open("results.txt", "w") as f:
+with open("results.txt", "w") as file:
 
-    f.write("=" * 50 + "\n")
+    file.write("=" * 50 + "\n")
+    file.write("Evaluation Results\n")
+    file.write("=" * 50 + "\n\n")
 
-    f.write(f"Test Accuracy : {accuracy:.4f}\n")
-    f.write(f"Precision     : {precision:.4f}\n")
-    f.write(f"Recall        : {recall:.4f}\n")
-    f.write(f"F1 Score      : {f1:.4f}\n")
+    file.write(f"Test Accuracy : {accuracy:.4f}\n")
+    file.write(f"Precision     : {precision:.4f}\n")
+    file.write(f"Recall        : {recall:.4f}\n")
+    file.write(f"F1 Score      : {f1:.4f}\n")
 
-    f.write("=" * 50 + "\n\n")
+print("Evaluation metrics saved as results.txt")
 
-    f.write("Confusion Matrix\n")
-    f.write(str(cm))
-    f.write("\n\n")
 
-    f.write("Classification Report\n")
-    f.write(
-        classification_report(
-            all_labels,
-            all_predictions,
-            target_names=[
-                "Defective",
-                "Non-Defective"
-            ]
-        )
-    )
+# =====================================
+# Save Classification Report
+# =====================================
 
-print("Results saved as results.txt")
+with open(
+    "classification_report.txt",
+    "w"
+) as file:
+
+    file.write(report)
+
+print(
+    "Classification report saved as classification_report.txt"
+)
+
+
+# =====================================
+# Save Confusion Matrix Values
+# =====================================
+
+with open(
+    "confusion_matrix.txt",
+    "w"
+) as file:
+
+    file.write(str(cm))
+
+print(
+    "Confusion matrix values saved as confusion_matrix.txt"
+)
+
+
+# =====================================
+# Evaluation Completed
+# =====================================
+
+print("=" * 50)
+print("Evaluation completed successfully.")
+print("=" * 50)
