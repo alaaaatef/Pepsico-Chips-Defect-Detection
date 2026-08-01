@@ -16,14 +16,16 @@ from transforms import (
 from model import build_model
 from engine import train_one_epoch, validate
 
+
 # =====================================
 # Configuration
 # =====================================
 
 BATCH_SIZE = 32
-NUM_EPOCHS = 20
-LEARNING_RATE = 1e-4
+NUM_EPOCHS = 30
+LEARNING_RATE = 5e-5
 RANDOM_STATE = 42
+
 
 DEVICE = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
@@ -40,6 +42,7 @@ full_dataset = ChipsDataset(
     root_dir="data/Train",
     transform=get_train_transforms()
 )
+
 
 labels = [
     sample["label"]
@@ -58,25 +61,30 @@ train_indices, val_indices = train_test_split(
     random_state=RANDOM_STATE
 )
 
+
 train_dataset = Subset(
     full_dataset,
     train_indices
 )
+
 
 validation_dataset = ChipsDataset(
     root_dir="data/Train",
     transform=get_val_test_transforms()
 )
 
+
 validation_dataset = Subset(
     validation_dataset,
     val_indices
 )
 
+
 test_dataset = ChipsDataset(
     root_dir="data/Test",
     transform=get_val_test_transforms()
 )
+
 
 
 # =====================================
@@ -89,11 +97,13 @@ train_loader = DataLoader(
     shuffle=True
 )
 
+
 validation_loader = DataLoader(
     validation_dataset,
     batch_size=BATCH_SIZE,
     shuffle=False
 )
+
 
 test_loader = DataLoader(
     test_dataset,
@@ -101,9 +111,11 @@ test_loader = DataLoader(
     shuffle=False
 )
 
+
 print(f"Train Images      : {len(train_dataset)}")
 print(f"Validation Images : {len(validation_dataset)}")
 print(f"Test Images       : {len(test_dataset)}")
+
 
 
 # =====================================
@@ -114,14 +126,27 @@ model = build_model(
     num_classes=2
 )
 
+
 model.to(DEVICE)
+
 
 
 # =====================================
 # Loss Function
 # =====================================
 
-criterion = nn.CrossEntropyLoss()
+# Class 0 = Defective
+# Class 1 = Non-Defective
+
+class_weights = torch.tensor(
+    [1.5, 1.0]
+).to(DEVICE)
+
+
+criterion = nn.CrossEntropyLoss(
+    weight=class_weights
+)
+
 
 
 # =====================================
@@ -136,21 +161,24 @@ optimizer = optim.Adam(
     lr=LEARNING_RATE
 )
 
+
+
 # =====================================
 # Learning Rate Scheduler
 # =====================================
 
 scheduler = optim.lr_scheduler.ReduceLROnPlateau(
-    optimizer=optimizer,
+    optimizer,
     mode="max",
     factor=0.5,
     patience=2,
     min_lr=1e-6
 )
 
+
+
 # =====================================
 # Training History
-# Store metrics for plotting and analysis
 # =====================================
 
 train_losses = []
@@ -160,18 +188,20 @@ train_accuracies = []
 validation_accuracies = []
 
 
+
 # =====================================
 # Training Loop
 # =====================================
 
 best_validation_accuracy = 0.0
 
-# =====================================
-# Early Stopping Configuration
-# =====================================
+
+# Early stopping
 
 patience = 5
 epochs_without_improvement = 0
+
+
 
 for epoch in range(NUM_EPOCHS):
 
@@ -179,9 +209,10 @@ for epoch in range(NUM_EPOCHS):
     print(f"Epoch {epoch + 1}/{NUM_EPOCHS}")
     print("=" * 50)
 
-    # -----------------------------
-    # Train for one epoch
-    # -----------------------------
+
+
+    # Train
+
     train_loss, train_accuracy = train_one_epoch(
         model,
         train_loader,
@@ -190,9 +221,10 @@ for epoch in range(NUM_EPOCHS):
         DEVICE
     )
 
-    # -----------------------------
-    # Validate the model
-    # -----------------------------
+
+
+    # Validation
+
     validation_loss, validation_accuracy = validate(
         model,
         validation_loader,
@@ -200,57 +232,67 @@ for epoch in range(NUM_EPOCHS):
         DEVICE
     )
 
-    # Update learning rate scheduler
+
+
     scheduler.step(validation_accuracy)
 
-    # -----------------------------
-    # Save metrics for plotting
-    # -----------------------------
+
+
+    # Save history
+
     train_losses.append(train_loss)
     validation_losses.append(validation_loss)
 
     train_accuracies.append(train_accuracy)
     validation_accuracies.append(validation_accuracy)
 
-    # -----------------------------
-    # Print current results
-    # -----------------------------
-    print(f"Train Loss           : {train_loss:.4f}")
-    print(f"Train Accuracy       : {train_accuracy:.4f}")
 
-    print(f"Validation Loss      : {validation_loss:.4f}")
-    print(f"Validation Accuracy  : {validation_accuracy:.4f}")
+
+    print(f"Train Loss          : {train_loss:.4f}")
+    print(f"Train Accuracy      : {train_accuracy:.4f}")
+
+    print(f"Validation Loss     : {validation_loss:.4f}")
+    print(f"Validation Accuracy : {validation_accuracy:.4f}")
+
+
 
     current_lr = optimizer.param_groups[0]["lr"]
-    print(f"Learning Rate        : {current_lr:.6f}")
 
-    # -----------------------------
-    # Save the best model
-    # -----------------------------
+    print(f"Learning Rate       : {current_lr:.6f}")
+
+
+
+    # Save best model
+
     if validation_accuracy > best_validation_accuracy:
 
         best_validation_accuracy = validation_accuracy
 
         epochs_without_improvement = 0
 
+
         torch.save(
             model.state_dict(),
             "best_model.pth"
         )
 
+
         print("Best model saved.")
+
 
     else:
 
         epochs_without_improvement += 1
 
+
         print(
             f"No improvement for {epochs_without_improvement} epoch(s)."
         )
 
-    # -----------------------------
-    # Early Stopping
-    # -----------------------------
+
+
+    # Early stopping
+
     if epochs_without_improvement >= patience:
 
         print("=" * 50)
@@ -259,22 +301,26 @@ for epoch in range(NUM_EPOCHS):
 
         break
 
+
+
 # =====================================
 # Training Finished
 # =====================================
 
 print("Finished Training")
 
+
 print("=" * 50)
-print(f"Best Validation Accuracy: {best_validation_accuracy:.4f}")
+print(
+    f"Best Validation Accuracy: {best_validation_accuracy:.4f}"
+)
 print("=" * 50)
+
 
 
 # =====================================
-# Plot Training History
+# Plot History
 # =====================================
-
-print("Plotting...")
 
 plot_history(
     train_losses,
@@ -283,7 +329,9 @@ plot_history(
     validation_accuracies
 )
 
-print("Done")
+
+print("Training plot saved.")
+
 
 
 # =====================================
@@ -294,5 +342,6 @@ torch.save(
     model.state_dict(),
     "last_model.pth"
 )
+
 
 print("Final model saved.")

@@ -46,7 +46,7 @@ test_loader = DataLoader(
 
 
 # =====================================
-# Load Trained Model
+# Load Model
 # =====================================
 
 model = build_model(
@@ -65,11 +65,12 @@ model.eval()
 
 
 # =====================================
-# Model Evaluation
+# Prediction
 # =====================================
 
 all_predictions = []
 all_labels = []
+
 
 with torch.no_grad():
 
@@ -84,6 +85,7 @@ with torch.no_grad():
             dim=1
         )
 
+
         all_predictions.extend(
             predictions.cpu().numpy()
         )
@@ -94,37 +96,48 @@ with torch.no_grad():
 
 
 # =====================================
-# Calculate Evaluation Metrics
+# Metrics
+# Defective = class 0
 # =====================================
+
 
 accuracy = accuracy_score(
     all_labels,
     all_predictions
 )
 
+
 precision = precision_score(
     all_labels,
-    all_predictions
+    all_predictions,
+    pos_label=0
 )
+
 
 recall = recall_score(
     all_labels,
-    all_predictions
+    all_predictions,
+    pos_label=0
 )
+
 
 f1 = f1_score(
     all_labels,
-    all_predictions
+    all_predictions,
+    pos_label=0
 )
+
 
 cm = confusion_matrix(
     all_labels,
     all_predictions
 )
 
+
 report = classification_report(
     all_labels,
     all_predictions,
+    labels=[0,1],
     target_names=[
         "Defective",
         "Non-Defective"
@@ -132,30 +145,35 @@ report = classification_report(
 )
 
 
+
 # =====================================
-# Display Evaluation Results
+# Print Results
 # =====================================
 
-print("=" * 50)
-print("Evaluation Results")
-print("=" * 50)
+print("="*50)
+print("Evaluation Results (Defective Class)")
+print("="*50)
 
-print(f"Test Accuracy : {accuracy:.4f}")
-print(f"Precision     : {precision:.4f}")
-print(f"Recall        : {recall:.4f}")
-print(f"F1 Score      : {f1:.4f}")
 
-print("=" * 50)
+print(f"Accuracy  : {accuracy:.4f}")
+print(f"Precision : {precision:.4f}")
+print(f"Recall    : {recall:.4f}")
+print(f"F1 Score  : {f1:.4f}")
+
+
+print("="*50)
 
 print("\nConfusion Matrix")
 print(cm)
+
 
 print("\nClassification Report")
 print(report)
 
 
+
 # =====================================
-# Plot and Save Confusion Matrix
+# Save Confusion Matrix
 # =====================================
 
 disp = ConfusionMatrixDisplay(
@@ -166,11 +184,13 @@ disp = ConfusionMatrixDisplay(
     ]
 )
 
-disp.plot(
-    cmap="Blues"
+
+disp.plot()
+
+plt.title(
+    "Confusion Matrix - Chips Defect Detection"
 )
 
-plt.title("Confusion Matrix")
 
 plt.savefig(
     "confusion_matrix.png",
@@ -178,32 +198,43 @@ plt.savefig(
     bbox_inches="tight"
 )
 
+
 plt.show()
 
-print("Confusion Matrix saved as confusion_matrix.png")
 
 
 # =====================================
-# Save Evaluation Metrics
+# Save Results
 # =====================================
 
-with open("results.txt", "w") as file:
+with open(
+    "results.txt",
+    "w"
+) as file:
 
-    file.write("=" * 50 + "\n")
-    file.write("Evaluation Results\n")
-    file.write("=" * 50 + "\n\n")
+    file.write(
+        "Evaluation Results (Defective Class)\n"
+    )
 
-    file.write(f"Test Accuracy : {accuracy:.4f}\n")
-    file.write(f"Precision     : {precision:.4f}\n")
-    file.write(f"Recall        : {recall:.4f}\n")
-    file.write(f"F1 Score      : {f1:.4f}\n")
+    file.write("="*50+"\n")
 
-print("Evaluation metrics saved as results.txt")
+    file.write(
+        f"Accuracy  : {accuracy:.4f}\n"
+    )
+
+    file.write(
+        f"Precision : {precision:.4f}\n"
+    )
+
+    file.write(
+        f"Recall    : {recall:.4f}\n"
+    )
+
+    file.write(
+        f"F1 Score  : {f1:.4f}\n"
+    )
 
 
-# =====================================
-# Save Classification Report
-# =====================================
 
 with open(
     "classification_report.txt",
@@ -212,14 +243,7 @@ with open(
 
     file.write(report)
 
-print(
-    "Classification report saved as classification_report.txt"
-)
 
-
-# =====================================
-# Save Confusion Matrix Values
-# =====================================
 
 with open(
     "confusion_matrix.txt",
@@ -228,15 +252,8 @@ with open(
 
     file.write(str(cm))
 
-print(
-    "Confusion matrix values saved as confusion_matrix.txt"
-)
 
 
-# =====================================
-# Evaluation Completed
-# =====================================
-
-print("=" * 50)
-print("Evaluation completed successfully.")
-print("=" * 50)
+print("="*50)
+print("Evaluation completed successfully")
+print("="*50)
