@@ -1,8 +1,6 @@
+Evaluation Results (Defective Class)
 ==================================================
-Evaluation Results
-==================================================
-
-Test Accuracy : 0.8542
-Precision     : 0.8051
-Recall        : 0.9500
-F1 Score      : 0.8716
+Accuracy  : 0.8542
+Precision : 0.9324
+Recall    : 0.7500
+F1 Score  : 0.8313
